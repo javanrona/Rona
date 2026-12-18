@@ -1,25 +1,27 @@
+
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Rona</title>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0f0f14;color:#fff}
-header{position:sticky;top:0;background:#171722;padding:14px;display:flex;justify-content:space-between;z-index:5}
-.logo{font-size:28px;font-weight:900;color:#ff2e88}.wrap{max-width:620px;margin:auto;padding:12px}
-.card{background:#1b1b27;border-radius:16px;padding:16px;margin:12px 0}
-input,textarea,select{width:100%;padding:12px;margin:6px 0;border:0;border-radius:11px;background:#2a2a3a;color:#fff;font-size:16px}
-button{border:0;border-radius:11px;padding:11px 14px;background:#ff2e88;color:#fff;font-weight:800}
-.ghost{background:#2a2a3a}.row{display:flex;gap:8px}.row>*{flex:1}.hide{display:none}
-.name{font-weight:900;color:#ff7ab6;cursor:pointer}.time{color:#aaa;font-size:12px}
-.post{font-size:18px;white-space:pre-wrap}.mention{color:#ff2e88;font-weight:900}
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#07111f;color:#fff}
+header{position:sticky;top:0;background:#0b1d33;padding:14px;display:flex;justify-content:space-between;z-index:5}
+.logo{font-size:28px;font-weight:900;color:#1e9bff}.wrap{max-width:620px;margin:auto;padding:12px}
+.card{background:#10243d;border-radius:16px;padding:16px;margin:12px 0}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border:0;border-radius:11px;background:#1a3554;color:#fff;font-size:16px}
+button{border:0;border-radius:11px;padding:11px 14px;background:#007bff;color:#fff;font-weight:800}
+.ghost{background:#1a3554}.row{display:flex;gap:8px}.row>*{flex:1}.hide{display:none}
+.name{font-weight:900;color:#5db9ff;cursor:pointer}.time{color:#a9c6e2;font-size:12px}
+.post{font-size:18px;white-space:pre-wrap}.mention{color:#1e9bff;font-weight:900}
 .tabs{display:flex;gap:6px;overflow:auto;margin:10px 0}.tabs button{flex:1;white-space:nowrap}
-.avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#ff2e88;vertical-align:middle;margin-right:8px}
-.cover{width:100%;height:180px;object-fit:cover;border-radius:16px;background:#ff2e88}
-.bigava{width:120px;height:120px;border-radius:50%;object-fit:cover;border:5px solid #0f0f14;margin:-60px 0 0 15px;background:#fff}
-.user{padding:12px;background:#242435;border-radius:12px;margin:8px 0}
-.msg{padding:10px;border-radius:16px;margin:7px 0;max-width:85%;background:#2a2a3a}.me{background:#ff2e88;margin-left:auto}
+.avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#007bff;vertical-align:middle;margin-right:8px}
+.cover{width:100%;height:180px;object-fit:cover;border-radius:16px;background:#007bff}
+.bigava{width:120px;height:120px;border-radius:50%;object-fit:cover;border:5px solid #07111f;margin:-60px 0 0 15px;background:#fff}
+.user{padding:12px;background:#16304f;border-radius:12px;margin:8px 0}
+.msg{padding:10px;border-radius:16px;margin:7px 0;max-width:85%;background:#1a3554}.me{background:#007bff;margin-left:auto}
 video,img.postimg{width:100%;border-radius:14px;margin-top:8px}audio{width:100%;margin-top:8px}
 .story{display:inline-block;text-align:center;margin:6px;width:76px;vertical-align:top}
-.story img{width:66px;height:66px;border-radius:50%;object-fit:cover;border:3px solid #ff2e88}
-label{font-size:13px;color:#ccc}.notif{padding:12px;background:#242435;border-radius:12px;margin:8px 0}
+.story img{width:66px;height:66px;border-radius:50%;object-fit:cover;border:3px solid #1e9bff}
+label{font-size:13px;color:#cfe8ff}.notif{padding:12px;background:#16304f;border-radius:12px;margin:8px 0}
+.online{color:#2ee66b;font-weight:800}.offline{color:#a9c6e2;font-size:13px}
 </style></head><body>
 <header><div class="logo">Rona</div><button id="logout" class="ghost hide" onclick="logout()">Logout</button></header>
 <div class="wrap">
@@ -27,6 +29,7 @@ label{font-size:13px;color:#ccc}.notif{padding:12px;background:#242435;border-ra
 <input id="name" placeholder="Your name"><input id="email" type="email" placeholder="Email">
 <input id="pass" type="password" placeholder="Password">
 <div class="row"><button onclick="register()">Create account</button><button class="ghost" onclick="login()">Login</button></div><p id="err"></p></div>
+
 <div id="app" class="hide">
 <div class="tabs">
 <button onclick="showTab('feed')">Feed</button>
@@ -35,42 +38,51 @@ label{font-size:13px;color:#ccc}.notif{padding:12px;background:#242435;border-ra
 <button class="ghost" onclick="showTab('people')">People</button>
 <button class="ghost" onclick="showTab('notifs')">🔔 <span id="notifCount"></span></button>
 <button class="ghost" onclick="showTab('profile')">Profile</button></div>
+
 <div id="feed">
 <div class="card"><h3>Stories</h3><div id="stories"></div>
 <input id="storyImg" placeholder="Story photo link (optional)">
-<label>Or story photo from gallery</label><input id="storyFile" type="file" accept="image/*">
-<button onclick="addStory()">Add Story</button></div>
+<label>Or HD story photo from gallery</label><input id="storyFile" type="file" accept="image/*">
+<button onclick="addStory()">Add Story</button><p id="storyStatus"></p></div>
 <div class="card"><h3 id="hello"></h3>
 <textarea id="postText" rows="3" placeholder="What is happening? Mention @name"></textarea>
 <input id="postImg" placeholder="Photo link (optional)">
-<label>Or post photo from gallery</label><input id="postFile" type="file" accept="image/*">
-<button onclick="makePost()">Post to Rona</button></div><div id="posts"></div></div>
+<label>Or HD post photo from gallery</label><input id="postFile" type="file" accept="image/*">
+<button onclick="makePost()">Post to Rona</button><p id="postStatus"></p></div><div id="posts"></div></div>
+
 <div id="reels" class="hide">
-<div class="card"><h3>🎬 Add Reel</h3><input id="reelUrl" placeholder="Paste mp4 video link">
-<input id="reelCap" placeholder="Caption @mention"><button onclick="addReel()">Post Reel</button></div>
+<div class="card"><h3>🎬 Add Reel</h3>
+<label>HD reel video from gallery</label><input id="reelFile" type="file" accept="video/*">
+<input id="reelUrl" placeholder="Or paste mp4 video link">
+<input id="reelCap" placeholder="Caption @mention"><button onclick="addReel()">Post Reel</button><p id="reelStatus"></p></div>
 <div id="reelList"></div></div>
+
 <div id="music" class="hide">
 <div class="card"><h3>🎵 Add Music</h3><input id="musicTitle" placeholder="Song title">
-<input id="musicUrl" placeholder="Paste mp3 music link"><button onclick="addMusic()">Post Music</button></div>
+<label>Music from your files</label><input id="musicFile" type="file" accept="audio/*">
+<input id="musicUrl" placeholder="Or paste mp3 music link"><button onclick="addMusic()">Post Music</button><p id="musicStatus"></p></div>
 <div id="musicList"></div></div>
+
 <div id="people" class="hide">
 <div class="card"><h3>Search People</h3><input id="search" placeholder="Search name..." oninput="renderUsers()"><div id="users"></div></div>
-<div id="chatBox" class="card hide"><h3 id="chatTitle"></h3><div id="msgs"></div>
+<div id="chatBox" class="card hide"><h3 id="chatTitle"></h3><p id="chatStatus"></p><div id="msgs"></div>
 <div class="row"><input id="msgText" placeholder="Message @name"><button onclick="sendMsg()">Send</button></div>
-<label>Chat photo from gallery</label><input id="chatFile" type="file" accept="image/*">
+<label>HD chat photo from gallery</label><input id="chatFile" type="file" accept="image/*">
 <button class="ghost" onclick="sendChatPhoto()">Send Photo</button>
 <button class="ghost" id="voiceBtn" onclick="toggleVoice()">🎤 Record Voice</button>
 <p id="voiceStatus"></p></div></div>
+
 <div id="notifs" class="hide"><div class="card"><h3>🔔 Notifications</h3><div id="notifList"></div></div></div>
+
 <div id="profile" class="hide">
 <div class="card" style="padding:0;overflow:hidden">
 <img id="coverView" class="cover"><img id="avaView" class="bigava">
-<div style="padding:15px"><h2 id="profName"></h2><p id="profInfo"></p></div></div>
+<div style="padding:15px"><h2 id="profName"></h2><p class="online">🟢 Online now</p><p id="profInfo"></p></div></div>
 <div class="card"><h3>Edit Profile</h3>
 <label>Profile photo link</label><input id="photo" placeholder="https://...">
-<label>Or profile photo from gallery</label><input id="photoFile" type="file" accept="image/*">
+<label>Or HD profile photo from gallery</label><input id="photoFile" type="file" accept="image/*">
 <label>Cover photo link</label><input id="cover" placeholder="https://...">
-<label>Or cover photo from gallery</label><input id="coverFile" type="file" accept="image/*">
+<label>Or HD cover photo from gallery</label><input id="coverFile" type="file" accept="image/*">
 <label>Bio</label><input id="bio" placeholder="About you">
 <label>Date of birth</label><input id="dob" type="date">
 <label>Age</label><input id="age" type="number" placeholder="Age">
@@ -80,59 +92,86 @@ label{font-size:13px;color:#ccc}.notif{padding:12px;background:#242435;border-ra
 <label>Tribe</label><input id="tribe" placeholder="Tribe">
 <label>Education</label><input id="education" placeholder="School / college">
 <button onclick="saveProfile()">Save Profile</button><p id="saved"></p></div></div>
+
 <div id="viewProfile" class="card hide"></div>
 </div></div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyCfA93LOgbwTRrN4c49-K-4g4W-jSDllt0",authDomain:"rona-b607a.firebaseapp.com",projectId:"rona-b607a",storageBucket:"rona-b607a.firebasestorage.app",messagingSenderId:"630264800935",appId:"1:630264800935:web:4f28604df044de8106dd82"};
 firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();
-let me=null,myName="",myData={},chatId=null,chatUid=null,unsubMsg=null,allUsers=[],recorder=null,chunks=[];
+let me=null,myName="",myData={},chatId=null,chatUid=null,unsubMsg=null,allUsers=[],recorder=null,chunks=[],presenceTimer=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mention=s=>esc(s).replace(/@(\w+)/g,'<span class="mention">@$1</span>');
-function imgFile(file,max){max=max||700;return new Promise(res=>{if(!file)return res("");
-let img=new Image(),url=URL.createObjectURL(file);img.onload=function(){let r=Math.min(1,max/Math.max(img.width,img.height));
-let c=document.createElement("canvas");c.width=img.width*r;c.height=img.height*r;
-c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.72))};img.src=url})}
+async function upload(file,type="image",statusId){
+ if(!file)return "";
+ if(statusId)$(statusId).textContent="Uploading HD... wait ⏳";
+ let fd=new FormData();fd.append("file",file);fd.append("upload_preset","rona_upload");
+ let r=await fetch("https://api.cloudinary.com/v1_1/wtenogbq/"+type+"/upload",{method:"POST",body:fd});
+ let j=await r.json();
+ if(!j.secure_url)throw new Error(j.error?.message||"Upload failed");
+ if(statusId)$(statusId).textContent="Uploaded ✅";
+ return j.secure_url;
+}
+function presenceText(u){
+ if(!u||!u.lastSeen)return '<span class="offline">⚪ Offline</span>';
+ let diff=Date.now()-u.lastSeen;
+ if(u.online&&diff<60000)return '<span class="online">🟢 Online now</span>';
+ let m=Math.floor(diff/60000),h=Math.floor(m/60),d=Math.floor(h/24);
+ let t=m<1?"just now":m<60?m+" minute"+(m>1?"s":"")+" ago":h<24?h+" hour"+(h>1?"s":"")+" ago":d+" day"+(d>1?"s":"")+" ago";
+ return '<span class="offline">⚪ Last seen '+t+'</span>';
+}
+async function setPresence(online){
+ if(!me)return;
+ try{await db.collection("users").doc(me.uid).update({online:online,lastSeen:Date.now()})}catch(e){}
+}
+window.addEventListener("beforeunload",()=>{setPresence(false)});
+document.addEventListener("visibilitychange",()=>{setPresence(!document.hidden)});
 async function notify(to,text){if(!to||to===me.uid)return;
-await db.collection("notifications").add({to:to,from:myName,text:text,createdAt:Date.now()})}
+await db.collection("notifications").add({to,from:myName,text,createdAt:Date.now()})}
 async function notifyMentions(text){let ms=[...String(text).matchAll(/@(\w+)/g)].map(m=>m[1].toLowerCase());
 for(let u of allUsers){if(ms.includes(u.name.replace(/\s+/g,"").toLowerCase())||ms.includes(u.name.split(" ")[0].toLowerCase()))
 await notify(u.id,myName+" mentioned you: "+text)}}
 async function register(){try{let r=await auth.createUserWithEmailAndPassword($("email").value.trim(),$("pass").value);
 myName=$("name").value.trim()||"Rona User";
-await db.collection("users").doc(r.user.uid).set({name:myName,email:r.user.email,following:[],createdAt:Date.now()});
+await db.collection("users").doc(r.user.uid).set({name:myName,email:r.user.email,following:[],online:true,lastSeen:Date.now(),createdAt:Date.now()});
 }catch(e){$("err").textContent=e.message}}
 async function login(){try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value)}catch(e){$("err").textContent=e.message}}
-function logout(){auth.signOut()}
+async function logout(){await setPresence(false);auth.signOut()}
 function showTab(t){["feed","reels","music","people","notifs","profile"].forEach(x=>$(x).classList.toggle("hide",x!==t));$("viewProfile").classList.add("hide")}
 auth.onAuthStateChanged(async u=>{me=u;$("auth").classList.toggle("hide",!!u);$("app").classList.toggle("hide",!u);$("logout").classList.toggle("hide",!u);
+if(presenceTimer)clearInterval(presenceTimer);
 if(!u)return;let ref=db.collection("users").doc(u.uid),d=await ref.get();
-if(!d.exists){myName=$("name").value.trim()||"Rona User";await ref.set({name:myName,email:u.email,following:[],createdAt:Date.now()});d=await ref.get()}
+if(!d.exists){myName=$("name").value.trim()||"Rona User";await ref.set({name:myName,email:u.email,following:[],online:true,lastSeen:Date.now(),createdAt:Date.now()});d=await ref.get()}
 myData=d.data();myName=myData.name;$("hello").textContent="Hello, "+myName+" 👋";
+setPresence(true);presenceTimer=setInterval(()=>setPresence(true),20000);
 fillProfile();loadPosts();loadUsers();loadReels();loadMusic();loadStories();loadNotifs();});
 function infoHtml(p){return [p.bio?esc(p.bio):"",p.dob?"🎂 Born: "+esc(p.dob):"",p.age?"Age: "+esc(p.age):"",
 p.work?"💼 Work: "+esc(p.work):"",p.marital?"❤️ "+esc(p.marital):"",p.nationality?"🌍 "+esc(p.nationality):"",
 p.tribe?"Tribe: "+esc(p.tribe):"",p.education?"🎓 "+esc(p.education):""].filter(Boolean).join("<br>")}
-function fillProfile(){["photo","cover","bio","dob","age","work","marital","nationality","tribe","education"].forEach(k=>{
-let v=myData[k]||"";if($(k))$(k).value=String(v).indexOf("data:")===0?"":v});
+function fillProfile(){["photo","cover","bio","dob","age","work","marital","nationality","tribe","education"].forEach(k=>{if($(k)&&!String(myData[k]||"").startsWith("data:"))$(k).value=myData[k]||""});
 $("profName").textContent=myName;
-$("avaView").src=myData.photo||"https://via.placeholder.com/200/ff2e88/ffffff?text=R";
-$("coverView").src=myData.cover||"https://via.placeholder.com/800x300/ff2e88/ffffff?text=RONA";
+$("avaView").src=myData.photo||"https://via.placeholder.com/200/007bff/ffffff?text=R";
+$("coverView").src=myData.cover||"https://via.placeholder.com/800x300/007bff/ffffff?text=RONA";
 $("profInfo").innerHTML=infoHtml(myData)}
-async function saveProfile(){let o={};["bio","dob","age","work","marital","nationality","tribe","education"].forEach(k=>o[k]=$(k).value.trim());
-o.photo=await imgFile($("photoFile").files[0],400)||$("photo").value.trim()||myData.photo||"";
-o.cover=await imgFile($("coverFile").files[0],900)||$("cover").value.trim()||myData.cover||"";
-await db.collection("users").doc(me.uid).update(o);myData=Object.assign({},myData,o);fillProfile();$("saved").textContent="Saved ✅"}
-async function makePost(){let t=$("postText").value.trim();let img=await imgFile($("postFile").files[0])||$("postImg").value.trim();
+async function saveProfile(){try{$("saved").textContent="Saving...";
+let o={};["bio","dob","age","work","marital","nationality","tribe","education"].forEach(k=>o[k]=$(k).value.trim());
+o.photo=await upload($("photoFile").files[0],"image")||$("photo").value.trim()||myData.photo||"";
+o.cover=await upload($("coverFile").files[0],"image")||$("cover").value.trim()||myData.cover||"";
+await db.collection("users").doc(me.uid).update(o);myData={...myData,...o};fillProfile();$("saved").textContent="Saved ✅";
+}catch(e){$("saved").textContent=e.message}}
+async function makePost(){try{let t=$("postText").value.trim();
+let img=await upload($("postFile").files[0],"image","postStatus")||$("postImg").value.trim();
 if(!t&&!img)return;
-await db.collection("posts").add({text:t,img:img,name:myName,photo:myData.photo||"",uid:me.uid,likes:0,createdAt:Date.now()});
-await notifyMentions(t);$("postText").value="";$("postImg").value="";$("postFile").value=""}
+await db.collection("posts").add({text:t,img,name:myName,photo:myData.photo||"",uid:me.uid,likes:0,createdAt:Date.now()});
+await notifyMentions(t);$("postText").value="";$("postImg").value="";$("postFile").value="";$("postStatus").textContent="Posted ✅";
+}catch(e){$("postStatus").textContent=e.message}}
 function loadPosts(){db.collection("posts").orderBy("createdAt","desc").onSnapshot(s=>{
 $("posts").innerHTML=s.docs.map(d=>{let p=d.data();return `<div class="card">
-<img class="avatar" src="${esc(p.photo)||"https://via.placeholder.com/100/ff2e88/ffffff?text=R"}">
+<img class="avatar" src="${esc(p.photo)||"https://via.placeholder.com/100/007bff/ffffff?text=R"}">
 <span class="name" onclick="viewUser('${p.uid}')">${esc(p.name)}</span>
 <div class="time">${new Date(p.createdAt).toLocaleString()}</div><p class="post">${mention(p.text)}</p>
 ${p.img?`<img class="postimg" src="${esc(p.img)}">`:""}
@@ -149,35 +188,39 @@ $("cl-"+id).innerHTML=s.docs.map(d=>{let c=d.data();return `<p><b class="name">$
 async function addComment(id,uid){let t=$("ci-"+id).value.trim();if(!t)return;
 await db.collection("posts").doc(id).collection("comments").add({text:t,name:myName,uid:me.uid,createdAt:Date.now()});
 notify(uid,myName+" commented: "+t);notifyMentions(t);$("ci-"+id).value=""}
-async function addStory(){let img=await imgFile($("storyFile").files[0],500)||$("storyImg").value.trim();if(!img)return;
-await db.collection("stories").add({img:img,name:myName,uid:me.uid,createdAt:Date.now()});$("storyImg").value="";$("storyFile").value=""}
+async function addStory(){try{let img=await upload($("storyFile").files[0],"image","storyStatus")||$("storyImg").value.trim();if(!img)return;
+await db.collection("stories").add({img,name:myName,uid:me.uid,createdAt:Date.now()});$("storyImg").value="";$("storyFile").value="";
+}catch(e){$("storyStatus").textContent=e.message}}
 function loadStories(){db.collection("stories").orderBy("createdAt","desc").limit(20).onSnapshot(s=>{
 $("stories").innerHTML=s.docs.map(d=>{let x=d.data();return `<div class="story"><img src="${esc(x.img)}"><br><small>${esc(x.name)}</small></div>`}).join("")||"No stories yet"})}
-async function addReel(){let url=$("reelUrl").value.trim();if(!url)return;
-await db.collection("reels").add({url:url,cap:$("reelCap").value.trim(),name:myName,uid:me.uid,likes:0,createdAt:Date.now()});
-notifyMentions($("reelCap").value);$("reelUrl").value="";$("reelCap").value=""}
+async function addReel(){try{let url=await upload($("reelFile").files[0],"video","reelStatus")||$("reelUrl").value.trim();if(!url)return;
+await db.collection("reels").add({url,cap:$("reelCap").value.trim(),name:myName,uid:me.uid,likes:0,createdAt:Date.now()});
+notifyMentions($("reelCap").value);$("reelUrl").value="";$("reelCap").value="";$("reelFile").value="";$("reelStatus").textContent="Reel posted ✅";
+}catch(e){$("reelStatus").textContent=e.message}}
 function loadReels(){db.collection("reels").orderBy("createdAt","desc").onSnapshot(s=>{
 $("reelList").innerHTML=s.docs.map(d=>{let r=d.data();return `<div class="card"><span class="name" onclick="viewUser('${r.uid}')">${esc(r.name)}</span>
 <video controls playsinline src="${esc(r.url)}"></video><p>${mention(r.cap)}</p>
 <button class="ghost" onclick="likeReel('${d.id}','${r.uid}')">❤️ ${r.likes||0}</button></div>`}).join("")||"<p>No reels yet 🎬</p>"})}
 async function likeReel(id,uid){await db.collection("reels").doc(id).update({likes:firebase.firestore.FieldValue.increment(1)});notify(uid,myName+" liked your reel 🎬")}
-async function addMusic(){let url=$("musicUrl").value.trim();if(!url)return;
-await db.collection("music").add({url:url,title:$("musicTitle").value.trim()||"Song",name:myName,uid:me.uid,likes:0,createdAt:Date.now()});
-$("musicUrl").value="";$("musicTitle").value=""}
+async function addMusic(){try{let url=await upload($("musicFile").files[0],"video","musicStatus")||$("musicUrl").value.trim();if(!url)return;
+await db.collection("music").add({url,title:$("musicTitle").value.trim()||"Song",name:myName,uid:me.uid,likes:0,createdAt:Date.now()});
+$("musicUrl").value="";$("musicTitle").value="";$("musicFile").value="";$("musicStatus").textContent="Music posted ✅";
+}catch(e){$("musicStatus").textContent=e.message}}
 function loadMusic(){db.collection("music").orderBy("createdAt","desc").onSnapshot(s=>{
 $("musicList").innerHTML=s.docs.map(d=>{let m=d.data();return `<div class="card"><b>🎵 ${esc(m.title)}</b><br>
 <span class="name" onclick="viewUser('${m.uid}')">${esc(m.name)}</span>
 <audio controls src="${esc(m.url)}"></audio>
 <button class="ghost" onclick="db.collection('music').doc('${d.id}').update({likes:firebase.firestore.FieldValue.increment(1)})">❤️ ${m.likes||0}</button></div>`}).join("")||"<p>No music yet 🎵</p>"})}
-function loadUsers(){db.collection("users").onSnapshot(s=>{allUsers=s.docs.map(d=>Object.assign({id:d.id},d.data()));renderUsers()})}
+function loadUsers(){db.collection("users").onSnapshot(s=>{allUsers=s.docs.map(d=>({id:d.id,...d.data()}));renderUsers();
+if(chatUid){let u=allUsers.find(x=>x.id===chatUid);if(u)$("chatStatus").innerHTML=presenceText(u)}})}
 function renderUsers(){if(!me)return;let q=($("search").value||"").toLowerCase(),fol=myData.following||[];
 $("users").innerHTML=allUsers.filter(u=>u.id!==me.uid&&u.name.toLowerCase().includes(q)).map(u=>`<div class="user">
-<img class="avatar" src="${esc(u.photo)||"https://via.placeholder.com/100/ff2e88/ffffff?text=R"}">
-<b class="name" onclick="viewUser('${u.id}')">${esc(u.name)}</b><br><br>
+<img class="avatar" src="${esc(u.photo)||"https://via.placeholder.com/100/007bff/ffffff?text=R"}">
+<b class="name" onclick="viewUser('${u.id}')">${esc(u.name)}</b><br>${presenceText(u)}<br><br>
 <button class="ghost" onclick="followUser('${u.id}')">${fol.includes(u.id)?"Following":"Follow"}</button>
 <button onclick="openChat('${u.id}','${esc(u.name).replace(/'/g,"")}')">💬 Chat</button></div>`).join("")||"<p>No people found</p>"}
 async function followUser(id){let fol=myData.following||[],adding=!fol.includes(id);
-fol=adding?fol.concat([id]):fol.filter(x=>x!==id);myData.following=fol;
+fol=adding?[...fol,id]:fol.filter(x=>x!==id);myData.following=fol;
 await db.collection("users").doc(me.uid).update({following:fol});
 if(adding)notify(id,myName+" followed you 🔥");renderUsers()}
 function loadNotifs(){db.collection("notifications").where("to","==",me.uid).orderBy("createdAt","desc").limit(50).onSnapshot(s=>{
@@ -186,10 +229,11 @@ $("notifList").innerHTML=s.docs.map(d=>{let n=d.data();return `<div class="notif
 async function viewUser(uid){let d=await db.collection("users").doc(uid).get();if(!d.exists)return;let p=d.data();
 ["feed","reels","music","people","notifs","profile"].forEach(x=>$(x).classList.add("hide"));
 $("viewProfile").classList.remove("hide");
-$("viewProfile").innerHTML=`<img class="cover" src="${esc(p.cover)||"https://via.placeholder.com/800x300/ff2e88/ffffff?text=RONA"}">
-<img class="bigava" src="${esc(p.photo)||"https://via.placeholder.com/200/ff2e88/ffffff?text=R"}">
-<h2>${esc(p.name)}</h2><p>${infoHtml(p)}</p><button class="ghost" onclick="showTab('feed')">Back</button>`}
+$("viewProfile").innerHTML=`<img class="cover" src="${esc(p.cover)||"https://via.placeholder.com/800x300/007bff/ffffff?text=RONA"}">
+<img class="bigava" src="${esc(p.photo)||"https://via.placeholder.com/200/007bff/ffffff?text=R"}">
+<h2>${esc(p.name)}</h2><p>${presenceText(p)}</p><p>${infoHtml(p)}</p><button class="ghost" onclick="showTab('feed')">Back</button>`}
 function openChat(uid,name){chatUid=uid;chatId=[me.uid,uid].sort().join("_");$("chatBox").classList.remove("hide");$("chatTitle").textContent="Chat with "+name;
+let u=allUsers.find(x=>x.id===uid);$("chatStatus").innerHTML=u?presenceText(u):"";
 if(unsubMsg)unsubMsg();
 unsubMsg=db.collection("chats").doc(chatId).collection("messages").orderBy("createdAt").onSnapshot(s=>{
 $("msgs").innerHTML=s.docs.map(d=>{let m=d.data();return `<div class="msg ${m.uid===me.uid?"me":""}">
@@ -198,18 +242,19 @@ ${m.voice?`<audio controls src="${esc(m.voice)}"></audio>`:""}</div>`}).join("")
 async function sendMsg(){let t=$("msgText").value.trim();if(!t||!chatId)return;
 await db.collection("chats").doc(chatId).collection("messages").add({text:t,uid:me.uid,name:myName,createdAt:Date.now()});
 notify(chatUid,myName+" sent you a message 💬");$("msgText").value=""}
-async function sendChatPhoto(){let img=await imgFile($("chatFile").files[0]);if(!img||!chatId)return;
-await db.collection("chats").doc(chatId).collection("messages").add({img:img,uid:me.uid,name:myName,createdAt:Date.now()});
-notify(chatUid,myName+" sent you a photo 📷");$("chatFile").value=""}
+async function sendChatPhoto(){try{let img=await upload($("chatFile").files[0],"image","voiceStatus");if(!img||!chatId)return;
+await db.collection("chats").doc(chatId).collection("messages").add({img,uid:me.uid,name:myName,createdAt:Date.now()});
+notify(chatUid,myName+" sent you a photo 📷");$("chatFile").value="";}catch(e){$("voiceStatus").textContent=e.message}}
 async function toggleVoice(){if(recorder&&recorder.state==="recording"){recorder.stop();return}
 try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);
 recorder.ondataavailable=e=>chunks.push(e.data);
-recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());$("voiceBtn").textContent="🎤 Record Voice";$("voiceStatus").textContent="Sending voice...";
-let blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
-if(blob.size>700000){$("voiceStatus").textContent="Voice too long, record shorter";return}
-let voice=await new Promise(r=>{let f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)});
-await db.collection("chats").doc(chatId).collection("messages").add({voice:voice,uid:me.uid,name:myName,createdAt:Date.now()});
-notify(chatUid,myName+" sent you a voice 🎤");$("voiceStatus").textContent="Voice sent ✅"};
+recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());$("voiceBtn").textContent="🎤 Record Voice";$("voiceStatus").textContent="Uploading voice...";
+try{let blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
+let file=new File([blob],"voice.webm",{type:blob.type});
+let voice=await upload(file,"video");
+await db.collection("chats").doc(chatId).collection("messages").add({voice,uid:me.uid,name:myName,createdAt:Date.now()});
+notify(chatUid,myName+" sent you a voice 🎤");$("voiceStatus").textContent="Voice sent ✅";
+}catch(e){$("voiceStatus").textContent=e.message}};
 recorder.start();$("voiceBtn").textContent="⏹ Stop and Send";$("voiceStatus").textContent="Recording... tap Stop";
 }catch(e){$("voiceStatus").textContent="Allow microphone permission"}}
 </script></body></html>
