@@ -1,431 +1,55 @@
 
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Rona</title>
-<style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#000;color:#fff;padding-bottom:78px}
-header{position:sticky;top:0;background:#000;padding:12px 16px;display:flex;justify-content:space-between;z-index:5;border-bottom:1px solid #262626}
-.logo{font-size:30px;font-weight:900;font-style:italic}.logo span{color:#0095f6}
-.wrap{max-width:620px;margin:auto;padding:10px}.card{border-bottom:1px solid #262626;padding:14px 4px;margin:8px 0}
-.box{background:#121212;border:1px solid #262626;border-radius:16px;padding:16px;margin:12px 0}
-input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #363636;border-radius:11px;background:#121212;color:#fff;font-size:16px}
-button{border:0;border-radius:11px;padding:11px 14px;background:#0095f6;color:#fff;font-weight:800}
-.ghost{background:#262626}.row{display:flex;gap:8px}.row>*{flex:1}.hide{display:none}
-.name{font-weight:900;cursor:pointer}.time{color:#a8a8a8;font-size:12px}
-.post{white-space:pre-wrap}.mention{color:#0095f6;font-weight:900}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid #262626;display:flex;z-index:9}
-.tabs button{flex:1;background:#000;font-size:22px;padding:12px 2px}.tabs small{display:block;font-size:10px}
-.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#0095f6;vertical-align:middle;margin-right:8px;cursor:pointer}
-.cover{width:100%;height:180px;object-fit:cover;border-radius:16px;background:#0095f6}
-.bigava{width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #000;margin:-55px 0 0 15px;background:#fff}
-.user{padding:12px;border-bottom:1px solid #262626}
-.msg{padding:10px 14px;border-radius:22px;margin:7px 0;max-width:85%;background:#262626}.me{background:#0095f6;margin-left:auto}
-.seen{font-size:11px;color:#dbeafe;text-align:right}.msg button{padding:4px 7px;font-size:11px;margin:3px}
-video,img.postimg{width:100%;border-radius:8px;margin-top:8px}audio{width:100%;margin-top:8px}
-.story{display:inline-block;text-align:center;margin:6px;width:76px;vertical-align:top;cursor:pointer}
-.story img{width:66px;height:66px;border-radius:50%;object-fit:cover;padding:3px;background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)}
-label{font-size:13px;color:#dbdbdb}.notif{padding:12px;border-bottom:1px solid #262626}
-.online{color:#2ee66b;font-weight:800}.offline{color:#a8a8a8;font-size:13px}
-.counts{display:flex;gap:25px;margin:12px 0}.counts div{text-align:center;cursor:pointer}.counts b{font-size:19px}
-.actions button{background:#000;font-size:20px;padding:7px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;overflow:auto;padding:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px}.grid img,.grid video{width:100%;height:125px;object-fit:cover;margin:0;border-radius:0}
-.filterBtns{display:flex;gap:6px;overflow:auto}.filterBtns button{white-space:nowrap}
-#preview{width:100%;max-height:380px;object-fit:contain;background:#111;border-radius:12px}
-</style></head><body>
-<header><div class="logo">Rona<span>.</span></div>
-<div><button onclick="openCreate()">➕</button> <button id="logout" class="ghost hide" onclick="logout()">Logout</button></div></header>
-<div class="wrap">
-<div id="auth" class="box"><h2>Welcome to Rona</h2>
-<input id="name" placeholder="Your name"><input id="email" type="email" placeholder="Email">
-<input id="pass" type="password" placeholder="Password">
-<div class="row"><button onclick="register()">Create account</button><button class="ghost" onclick="login()">Login</button></div><p id="err"></p></div>
-
-<div id="app" class="hide">
-<div class="tabs">
-<button onclick="showTab('feed')">🏠<small>Home</small></button>
-<button onclick="showTab('reels')">🎬<small>Reels</small></button>
-<button onclick="showTab('music')">🎵<small>Music</small></button>
-<button onclick="showTab('people')">💬<small>Chats</small></button>
-<button onclick="showTab('notifs')">🔔<small><span id="notifCount"></span>Alerts</small></button>
-<button onclick="showTab('profile')">👤<small>Profile</small></button></div>
-
-<div id="feed"><div class="card"><div id="stories"></div></div><div id="posts"></div></div>
-<div id="reels" class="hide"><div id="reelList"></div></div>
-<div id="music" class="hide"><div id="musicList"></div></div>
-
-<div id="people" class="hide">
-<div class="box"><h3>💬 Chats / Search People</h3><input id="search" placeholder="Search name..." oninput="renderUsers()"><div id="users"></div></div>
-<div id="chatBox" class="box hide"><h3 id="chatTitle"></h3><p id="chatStatus"></p><p class="time">🔒 Text messages are end-to-end encrypted</p><div id="msgs"></div>
-<p id="typing" class="online"></p>
-<div class="row"><input id="msgText" placeholder="Message..." oninput="setTyping()"><button onclick="sendMsg()">Send</button></div>
-<label>Chat photo from gallery</label><input id="chatFile" type="file" accept="image/*">
-<button class="ghost" onclick="sendChatPhoto()">Send Photo</button>
-<button class="ghost" id="voiceBtn" onclick="toggleVoice()">🎤 Record Voice</button>
-<p id="voiceStatus"></p></div></div>
-
-<div id="notifs" class="hide"><div class="box"><h3>🔔 Notifications</h3><div id="notifList"></div></div></div>
-
-<div id="profile" class="hide">
-<div class="card"><img id="coverView" class="cover"><img id="avaView" class="bigava">
-<div style="padding:10px"><h2 id="profName"></h2><p class="online">🟢 Online now</p>
-<div id="profCounts" class="counts"></div><p id="profInfo"></p></div>
-<div id="myGrid" class="grid"></div></div>
-<div id="followList" class="box hide"></div>
-<div class="box"><h3>Edit Profile</h3>
-<label>Profile photo</label><input id="photoFile" type="file" accept="image/*">
-<label>Cover photo</label><input id="coverFile" type="file" accept="image/*">
-<label>Bio</label><input id="bio"><label>Date of birth</label><input id="dob" type="date">
-<label>Age</label><input id="age" type="number"><label>Work</label><input id="work">
-<label>Marital status</label><select id="marital"><option>Single</option><option>In a relationship</option><option>Married</option><option>Engaged</option><option>Divorced</option><option>Widowed</option></select>
-<label>Nationality</label><input id="nationality"><label>Tribe</label><input id="tribe">
-<label>Education</label><input id="education">
-<button onclick="saveProfile()">Save Profile</button><p id="saved"></p></div></div>
-<div id="viewProfile" class="card hide"></div>
-</div></div>
-
-<div id="createModal" class="modal hide"><div class="wrap">
-<div class="row"><h2>➕ Create</h2><button class="ghost" onclick="closeCreate()">✕ Close</button></div>
-<div class="row">
-<button onclick="createType('post')">🖼 Post</button><button onclick="createType('story')">⭕ Story</button>
-<button onclick="createType('reel')">🎬 Reel</button><button onclick="createType('music')">🎵 Music</button></div>
-
-<div class="box"><h3>🎨 Edit / Filters</h3>
-<img id="preview" class="hide"><video id="previewVideo" class="hide" controls style="width:100%"></video>
-<div class="filterBtns">
-<button class="ghost" onclick="setFilter('')">Normal</button>
-<button class="ghost" onclick="setFilter('saturate(1.8) contrast(1.2)')">Vivid</button>
-<button class="ghost" onclick="setFilter('grayscale(1)')">B&W</button>
-<button class="ghost" onclick="setFilter('sepia(.8)')">Sepia</button>
-<button class="ghost" onclick="setFilter('sepia(.4) saturate(1.5) hue-rotate(-10deg)')">Warm</button>
-<button class="ghost" onclick="setFilter('saturate(1.2) hue-rotate(20deg) brightness(1.05)')">Cool</button>
-<button class="ghost" onclick="setFilter('brightness(1.15) contrast(.8) saturate(.7)')">Fade</button>
-<button class="ghost" onclick="setFilter('contrast(1.6) saturate(1.3) brightness(.9)')">Drama</button>
-<button class="ghost" onclick="setFilter('hue-rotate(90deg) saturate(2)')">Neon</button>
-<button class="ghost" onclick="setFilter('invert(.85) hue-rotate(180deg)')">X-Ray</button></div>
-<label>Brightness</label><input id="bright" type="range" min="50" max="150" value="100" oninput="applyEdit()">
-<label>Contrast</label><input id="contrast" type="range" min="50" max="150" value="100" oninput="applyEdit()">
-<label>Saturation</label><input id="saturate" type="range" min="0" max="200" value="100" oninput="applyEdit()">
-<button class="ghost" onclick="rotateImg()">🔄 Rotate</button></div>
-
-<div id="create-post" class="box"><h3>🖼 New Post</h3>
-<textarea id="postText" rows="3" placeholder="Caption... @mention"></textarea>
-<label>Photo from gallery</label><input id="postFile" type="file" accept="image/*" onchange="previewFile(this)">
-<select id="postAudience"><option value="public">🌍 Public</option><option value="followers">👥 Followers</option><option value="onlyme">🔒 Only me</option></select>
-<label><input id="postAllowSave" type="checkbox" checked style="width:auto"> Allow people to save</label><br>
-<button onclick="makePost()">Share Post</button><p id="postStatus"></p></div>
-
-<div id="create-story" class="box hide"><h3>⭕ New Story</h3>
-<label>Story photo</label><input id="storyFile" type="file" accept="image/*" onchange="previewFile(this)">
-<select id="storyAudience"><option value="public">🌍 Public</option><option value="followers">👥 Followers</option><option value="onlyme">🔒 Only me</option></select>
-<button onclick="addStory()">Share Story</button><p id="storyStatus"></p></div>
-
-<div id="create-reel" class="box hide"><h3>🎬 New Reel</h3>
-<label>Video from gallery</label><input id="reelFile" type="file" accept="video/*" onchange="previewFile(this)">
-<input id="reelCap" placeholder="Caption @mention">
-<label>Add song from Rona Music</label><select id="songSelect"><option value="">No song</option></select>
-<select id="reelAudience"><option value="public">🌍 Public</option><option value="followers">👥 Followers</option><option value="onlyme">🔒 Only me</option></select>
-<label><input id="reelAllowSave" type="checkbox" checked style="width:auto"> Allow people to save this reel</label><br>
-<button onclick="addReel()">Share Reel</button><p id="reelStatus"></p></div>
-
-<div id="create-music" class="box hide"><h3>🎵 New Music</h3>
-<input id="musicTitle" placeholder="Song title">
-<label>Music from files</label><input id="musicFile" type="file" accept="audio/*">
-<select id="musicAudience"><option value="public">🌍 Public</option><option value="followers">👥 Followers</option><option value="onlyme">🔒 Only me</option></select>
-<button onclick="addMusic()">Share Music</button><p id="musicStatus"></p></div>
-</div></div>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const firebaseConfig={apiKey:"AIzaSyCfA93LOgbwTRrN4c49-K-4g4W-jSDllt0",authDomain:"rona-b607a.firebaseapp.com",projectId:"rona-b607a",storageBucket:"rona-b607a.firebasestorage.app",messagingSenderId:"630264800935",appId:"1:630264800935:web:4f28604df044de8106dd82"};
-firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();
-let me=null,myName="",myData={},chatId=null,chatUid=null,unsubMsg=null,unsubTyping=null,allUsers=[],recorder=null,chunks=[],presenceTimer=null;
-let baseFilter="",filterCss="",rotation=0,myPrivateKey=null,keyCache={};
-const $=id=>document.getElementById(id);
-const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const mention=s=>esc(s).replace(/@(\w+)/g,'<span class="mention">@$1</span>');
-function openCreate(){if(!me)return alert("Login first");$("createModal").classList.remove("hide")}
-function closeCreate(){$("createModal").classList.add("hide")}
-function createType(t){["post","story","reel","music"].forEach(x=>$("create-"+x).classList.toggle("hide",x!==t))}
-function setFilter(f){baseFilter=f;applyEdit()}
-function applyEdit(){filterCss=(baseFilter+" brightness("+($("bright").value/100)+") contrast("+($("contrast").value/100)+") saturate("+($("saturate").value/100)+")").trim();
-$("preview").style.filter=filterCss;$("preview").style.transform="rotate("+rotation+"deg)";
-$("previewVideo").style.filter=filterCss}
-function rotateImg(){rotation=(rotation+90)%360;applyEdit()}
-function previewFile(input){let f=input.files[0];if(!f)return;let url=URL.createObjectURL(f);
-if(f.type.startsWith("video")){$("preview").classList.add("hide");$("previewVideo").classList.remove("hide");$("previewVideo").src=url}
-else{$("previewVideo").classList.add("hide");$("preview").classList.remove("hide");$("preview").src=url}applyEdit()}
+/* Rona Auto-Update + 18+ */
+const APP_VERSION="3.3";
+async function checkUpdate(){
+ try{
+  let html=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
+  let m=html.match(/APP_VERSION="([^"]+)"/);
+  if(m&&m[1]!==APP_VERSION){alert("Rona updated to V"+m[1]+" 🔥 Reloading...");location.reload(true)}
+ }catch(e){}
+}
+setInterval(checkUpdate,60000);checkUpdate();
 
-/* End-to-end encryption for text */
-const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
-const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function ensureKeys(){
- let saved=localStorage.getItem("ronaPriv_"+me.uid);
- if(saved){myPrivateKey=await crypto.subtle.importKey("jwk",JSON.parse(saved),{name:"ECDH",namedCurve:"P-256"},true,["deriveKey"]);return}
- let pair=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveKey"]);
- myPrivateKey=pair.privateKey;
- localStorage.setItem("ronaPriv_"+me.uid,JSON.stringify(await crypto.subtle.exportKey("jwk",pair.privateKey)));
- let pub=await crypto.subtle.exportKey("jwk",pair.publicKey);
- await db.collection("users").doc(me.uid).update({pubKey:pub});
+function ageFrom(dob){
+ let b=new Date(dob),n=new Date(),a=n.getFullYear()-b.getFullYear();
+ if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;
+ return a;
 }
-async function sharedKey(uid){
- if(keyCache[uid])return keyCache[uid];
- let u=allUsers.find(x=>x.id===uid);if(!u||!u.pubKey||!myPrivateKey)return null;
- let pub=await crypto.subtle.importKey("jwk",u.pubKey,{name:"ECDH",namedCurve:"P-256"},true,[]);
- let k=await crypto.subtle.deriveKey({name:"ECDH",public:pub},myPrivateKey,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
- keyCache[uid]=k;return k;
-}
-async function encryptText(uid,text){
- let k=await sharedKey(uid);if(!k)return null;
- let iv=crypto.getRandomValues(new Uint8Array(12));
- let c=await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(text));
- return {enc:b64(c),iv:b64(iv)};
-}
-async function decryptText(m){
- if(!m.enc)return m.text||"";
- try{let other=m.uid===me.uid?chatUid:m.uid,k=await sharedKey(other);if(!k)return "🔒 Encrypted message";
- let p=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(m.iv)},k,unb64(m.enc));
- return new TextDecoder().decode(p)}catch(e){return "🔒 Encrypted message"}
-}
+/* Add DOB box to signup */
+let dobInput=document.createElement("input");
+dobInput.type="date";dobInput.id="signupDob";
+dobInput.style.cssText="width:100%;padding:12px;margin:6px 0;border:1px solid #363636;border-radius:11px;background:#121212;color:#fff";
+let dobLabel=document.createElement("label");dobLabel.textContent="Date of birth (18+ only)";
+let authBox=document.getElementById("auth");
+authBox.insertBefore(dobLabel,authBox.children[2]);
+authBox.insertBefore(dobInput,authBox.children[3]);
 
-async function compress(file){
- try{let bmp=await createImageBitmap(file),max=1600,r=Math.min(1,max/Math.max(bmp.width,bmp.height));
- let c=document.createElement("canvas"),rot=rotation%180!==0;
- c.width=(rot?bmp.height:bmp.width)*r;c.height=(rot?bmp.width:bmp.height)*r;
- let x=c.getContext("2d");x.filter=filterCss||"none";
- x.translate(c.width/2,c.height/2);x.rotate(rotation*Math.PI/180);
- x.drawImage(bmp,-bmp.width*r/2,-bmp.height*r/2,bmp.width*r,bmp.height*r);
- return await new Promise(res=>c.toBlob(b=>res(b||file),"image/jpeg",0.82));
- }catch(e){return file}
-}
-async function upload(file,type="image",statusId){
- if(!file)return "";if(statusId)$(statusId).textContent="Uploading... wait ⏳";
- let sendFile=type==="image"?await compress(file):file;
- let fd=new FormData();fd.append("file",sendFile);fd.append("upload_preset","rona_upload");
- let r=await fetch("https://api.cloudinary.com/v1_1/wtenogbq/"+type+"/upload",{method:"POST",body:fd});
- let j=await r.json();if(!j.secure_url)throw new Error(j.error?.message||"Upload failed");
- if(statusId)$(statusId).textContent="Uploaded ✅";return j.secure_url;
-}
-function canSee(x){if(!x.audience||x.audience==="public")return true;if(x.uid===me.uid)return true;
-if(x.audience==="onlyme")return false;if(x.audience==="followers")return (myData.following||[]).includes(x.uid);return true}
-function audText(a){return a==="followers"?"👥 Followers":a==="onlyme"?"🔒 Only me":"🌍 Public"}
-function presenceText(u){if(!u||!u.lastSeen)return '<span class="offline">⚪ Offline</span>';
-let diff=Date.now()-u.lastSeen;if(u.online&&diff<60000)return '<span class="online">🟢 Online now</span>';
-let m=Math.floor(diff/60000),h=Math.floor(m/60),d=Math.floor(h/24);
-let t=m<1?"just now":m<60?m+" minutes ago":h<24?h+" hours ago":d+" days ago";
-return '<span class="offline">⚪ Last seen '+t+'</span>'}
-async function setPresence(online){if(!me)return;try{await db.collection("users").doc(me.uid).update({online,lastSeen:Date.now()})}catch(e){}}
-window.addEventListener("beforeunload",()=>setPresence(false));
-document.addEventListener("visibilitychange",()=>setPresence(!document.hidden));
-async function notify(to,text){if(!to||to===me.uid)return;
-await db.collection("notifications").add({to,from:myName,fromUid:me.uid,text,createdAt:Date.now()})}
-async function notifyMentions(text){let ms=[...String(text).matchAll(/@(\w+)/g)].map(m=>m[1].toLowerCase());
-for(let u of allUsers){if(ms.includes(u.name.replace(/\s+/g,"").toLowerCase())||ms.includes(u.name.split(" ")[0].toLowerCase()))
-await notify(u.id,myName+" mentioned you: "+text)}}
-async function register(){try{let r=await auth.createUserWithEmailAndPassword($("email").value.trim(),$("pass").value);
-myName=$("name").value.trim()||"Rona User";
-await db.collection("users").doc(r.user.uid).set({name:myName,email:r.user.email,following:[],online:true,lastSeen:Date.now(),createdAt:Date.now()});
-}catch(e){$("err").textContent=e.message}}
-async function login(){try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value)}catch(e){$("err").textContent=e.message}}
-async function logout(){await setPresence(false);auth.signOut()}
-function showTab(t){["feed","reels","music","people","notifs","profile"].forEach(x=>$(x).classList.toggle("hide",x!==t));$("viewProfile").classList.add("hide");window.scrollTo(0,0)}
-auth.onAuthStateChanged(async u=>{me=u;$("auth").classList.toggle("hide",!!u);$("app").classList.toggle("hide",!u);$("logout").classList.toggle("hide",!u);
-if(presenceTimer)clearInterval(presenceTimer);if(!u)return;
-let ref=db.collection("users").doc(u.uid),d=await ref.get();
-if(!d.exists){myName=$("name").value.trim()||"Rona User";await ref.set({name:myName,email:u.email,following:[],online:true,lastSeen:Date.now(),createdAt:Date.now()});d=await ref.get()}
-myData=d.data();myName=myData.name;setPresence(true);presenceTimer=setInterval(()=>setPresence(true),20000);
-await ensureKeys();fillProfile();loadPosts();loadUsers();loadReels();loadMusic();loadStories();loadNotifs();});
-function infoHtml(p){return [p.bio?esc(p.bio):"",p.dob?"🎂 Born: "+esc(p.dob):"",p.age?"Age: "+esc(p.age):"",
-p.work?"💼 Work: "+esc(p.work):"",p.marital?"❤️ "+esc(p.marital):"",p.nationality?"🌍 "+esc(p.nationality):"",
-p.tribe?"Tribe: "+esc(p.tribe):"",p.education?"🎓 "+esc(p.education):""].filter(Boolean).join("<br>")}
-function countsHtml(uid){let followers=allUsers.filter(u=>(u.following||[]).includes(uid));
-let person=allUsers.find(u=>u.id===uid),following=person?(person.following||[]):[];
-return `<div onclick="showFollowList('followers','${uid}')"><b>${followers.length}</b><br>Followers</div>
-<div onclick="showFollowList('following','${uid}')"><b>${following.length}</b><br>Following</div>`}
-function showFollowList(type,uid){
-let list=type==="followers"?allUsers.filter(u=>(u.following||[]).includes(uid))
-:allUsers.filter(u=>{let p=allUsers.find(x=>x.id===uid);return p&&(p.following||[]).includes(u.id)});
-let html=`<h3>${type==="followers"?"Followers":"Following"} (${list.length})</h3>`+userRows(list);
-if(uid===me.uid){showTab("profile");$("followList").classList.remove("hide");$("followList").innerHTML=html}
-else $("viewFollowList").innerHTML=html}
-function userRows(list){let fol=myData.following||[];
-return list.map(u=>`<div class="user">
-<img class="avatar" onclick="viewUser('${u.id}')" src="${esc(u.photo)||"https://via.placeholder.com/100/0095f6/ffffff?text=R"}">
-<b class="name" onclick="viewUser('${u.id}')">${esc(u.name)}</b><br>${presenceText(u)}<br><br>
-${u.id!==me.uid?`<button class="ghost" onclick="followUser('${u.id}')">${fol.includes(u.id)?"Following":((u.following||[]).includes(me.uid)?"Follow back":"Follow")}</button>
-<button onclick="showTab('people');openChat('${u.id}','${esc(u.name).replace(/'/g,"")}')">💬 Chat</button>`:""}</div>`).join("")||"<p>Nobody yet</p>"}
-function fillProfile(){["bio","dob","age","work","marital","nationality","tribe","education"].forEach(k=>{if($(k))$(k).value=myData[k]||""});
-$("profName").textContent=myName;$("profCounts").innerHTML=countsHtml(me.uid);
-$("avaView").src=myData.photo||"https://via.placeholder.com/200/0095f6/ffffff?text=R";
-$("coverView").src=myData.cover||"https://via.placeholder.com/800x300/0095f6/ffffff?text=RONA";
-$("profInfo").innerHTML=infoHtml(myData)}
-async function saveProfile(){try{$("saved").textContent="Saving...";filterCss="";rotation=0;
-let o={};["bio","dob","age","work","marital","nationality","tribe","education"].forEach(k=>o[k]=$(k).value.trim());
-o.photo=await upload($("photoFile").files[0],"image")||myData.photo||"";
-o.cover=await upload($("coverFile").files[0],"image")||myData.cover||"";
-await db.collection("users").doc(me.uid).update(o);myData={...myData,...o};fillProfile();$("saved").textContent="Saved ✅";
-}catch(e){$("saved").textContent=e.message}}
-async function makePost(){try{let t=$("postText").value.trim();
-let img=await upload($("postFile").files[0],"image","postStatus");if(!t&&!img)return;
-await db.collection("posts").add({text:t,img,name:myName,photo:myData.photo||"",uid:me.uid,likes:0,dislikes:0,audience:$("postAudience").value,allowSave:$("postAllowSave").checked,createdAt:Date.now()});
-await notifyMentions(t);$("postText").value="";$("postFile").value="";closeCreate();showTab("feed");
-}catch(e){$("postStatus").textContent=e.message}}
-function commentBox(type,id,ownerUid){return `<div id="c-${type}-${id}" class="hide"><div id="cl-${type}-${id}"></div>
-<div class="row"><input id="ci-${type}-${id}" placeholder="Add a comment... @name">
-<button onclick="addMediaComment('${type}','${id}','${ownerUid}')">Send</button></div></div>`}
-function toggleMediaComments(type,id){$("c-"+type+"-"+id).classList.toggle("hide");
-db.collection(type).doc(id).collection("comments").orderBy("createdAt").onSnapshot(s=>{
-$("cl-"+type+"-"+id).innerHTML=s.docs.map(d=>{let c=d.data();return `<p>
-<b class="name" onclick="viewUser('${c.uid}')">${esc(c.name)}:</b> ${mention(c.text)}<br>
-<button class="ghost" onclick="reactComment('${type}','${id}','${d.id}','${c.uid}','likes')">👍 ${c.likes||0}</button>
-<button class="ghost" onclick="reactComment('${type}','${id}','${d.id}','${c.uid}','dislikes')">👎 ${c.dislikes||0}</button></p>`}).join("")||"<p>No comments yet</p>"})}
-async function addMediaComment(type,id,ownerUid){let t=$("ci-"+type+"-"+id).value.trim();if(!t)return;
-await db.collection(type).doc(id).collection("comments").add({text:t,name:myName,uid:me.uid,likes:0,dislikes:0,createdAt:Date.now()});
-notify(ownerUid,myName+" commented: "+t);notifyMentions(t);$("ci-"+type+"-"+id).value=""}
-async function reactComment(type,id,cid,ownerUid,field){let o={};o[field]=firebase.firestore.FieldValue.increment(1);
-await db.collection(type).doc(id).collection("comments").doc(cid).update(o);
-notify(ownerUid,myName+(field==="likes"?" 👍 liked your comment":" 👎 disliked your comment"))}
-async function reactMedia(type,id,ownerUid,field){let o={};o[field]=firebase.firestore.FieldValue.increment(1);
-await db.collection(type).doc(id).update(o);
-notify(ownerUid,myName+(field==="likes"?" ❤️ liked your "+type:" 👎 disliked your "+type))}
-async function saveMedia(type,id){await db.collection("users").doc(me.uid).collection("saved").doc(type+"_"+id).set({type,id,createdAt:Date.now()});alert("Saved 🔖")}
-async function shareMedia(text){let url="https://javanrona.github.io/Rona/";
-if(navigator.share)await navigator.share({title:"Rona",text,url});else{await navigator.clipboard.writeText(url);alert("Link copied 🔗")}}
-function loadPosts(){db.collection("posts").orderBy("createdAt","desc").onSnapshot(s=>{
-let docs=s.docs.filter(d=>canSee(d.data()));
-$("myGrid").innerHTML=docs.filter(d=>d.data().uid===me.uid&&d.data().img).map(d=>`<img src="${esc(d.data().img)}">`).join("");
-$("posts").innerHTML=docs.map(d=>{let p=d.data();return `<div class="card">
-<img class="avatar" onclick="viewUser('${p.uid}')" src="${esc(p.photo)||"https://via.placeholder.com/100/0095f6/ffffff?text=R"}">
-<span class="name" onclick="viewUser('${p.uid}')">${esc(p.name)}</span>
-<div class="time">${new Date(p.createdAt).toLocaleString()} • ${audText(p.audience)}</div>
-${p.img?`<img class="postimg" ondblclick="reactMedia('posts','${d.id}','${p.uid}','likes')" src="${esc(p.img)}">`:""}
-<div class="actions"><button onclick="reactMedia('posts','${d.id}','${p.uid}','likes')">❤️</button>
-<button onclick="toggleMediaComments('posts','${d.id}')">💬</button>
-<button onclick="shareMedia('${esc(p.text).replace(/'/g,"")}')">↗️</button>
-${p.allowSave!==false?`<button onclick="saveMedia('posts','${d.id}')">🔖</button>`:""}
-<button onclick="reactMedia('posts','${d.id}','${p.uid}','dislikes')">👎</button></div>
-<p class="post"><b class="name" onclick="viewUser('${p.uid}')">${esc(p.name)}</b> ${mention(p.text)}<br><small>${p.likes||0} likes • ${p.dislikes||0} dislikes</small></p>
-${p.uid===me.uid?`<button class="ghost" onclick="delPost('${d.id}')">Delete</button>`:""}
-${commentBox("posts",d.id,p.uid)}</div>`}).join("")})}
-function delPost(id){if(confirm("Delete?"))db.collection("posts").doc(id).delete()}
-async function addStory(){try{let img=await upload($("storyFile").files[0],"image","storyStatus");if(!img)return;
-await db.collection("stories").add({img,name:myName,uid:me.uid,audience:$("storyAudience").value,createdAt:Date.now()});
-$("storyFile").value="";closeCreate();showTab("feed")}catch(e){$("storyStatus").textContent=e.message}}
-function loadStories(){db.collection("stories").orderBy("createdAt","desc").limit(30).onSnapshot(s=>{
-$("stories").innerHTML=s.docs.filter(d=>canSee(d.data())).map(d=>{let x=d.data();
-return `<div class="story" onclick="viewUser('${x.uid}')"><img src="${esc(x.img)}"><br><small>${esc(x.name)}</small></div>`}).join("")||"No stories yet"})}
-async function addReel(){try{let url=await upload($("reelFile").files[0],"video","reelStatus");if(!url)return;
-let song=$("songSelect").value.split("|");
-await db.collection("reels").add({url,cap:$("reelCap").value.trim(),name:myName,uid:me.uid,likes:0,dislikes:0,
-audience:$("reelAudience").value,allowSave:$("reelAllowSave").checked,filter:filterCss,
-songUrl:song[0]||"",songTitle:song[1]||"",createdAt:Date.now()});
-notifyMentions($("reelCap").value);$("reelCap").value="";$("reelFile").value="";closeCreate();showTab("reels");
-}catch(e){$("reelStatus").textContent=e.message}}
-function loadReels(){db.collection("reels").orderBy("createdAt","desc").onSnapshot(s=>{
-$("reelList").innerHTML=s.docs.filter(d=>canSee(d.data())).map(d=>{let r=d.data();return `<div class="card">
-<span class="name" onclick="viewUser('${r.uid}')">${esc(r.name)}</span> <small>${audText(r.audience)}</small>
-<video controls playsinline style="filter:${esc(r.filter||"none")}" src="${esc(r.url)}"></video>
-${r.songUrl?`<p>🎵 ${esc(r.songTitle)}</p><audio controls src="${esc(r.songUrl)}"></audio>`:""}
-<p>${mention(r.cap)}</p>
-<div class="actions"><button onclick="reactMedia('reels','${d.id}','${r.uid}','likes')">❤️ ${r.likes||0}</button>
-<button onclick="toggleMediaComments('reels','${d.id}')">💬</button>
-<button onclick="shareMedia('${esc(r.cap).replace(/'/g,"")}')">↗️ Share</button>
-${r.allowSave!==false?`<button onclick="saveMedia('reels','${d.id}')">🔖 Save</button>`:""}
-<button onclick="reactMedia('reels','${d.id}','${r.uid}','dislikes')">👎 ${r.dislikes||0}</button></div>
-${commentBox("reels",d.id,r.uid)}</div>`}).join("")||"<p>No reels yet 🎬 Tap ➕</p>"})}
-async function addMusic(){try{let url=await upload($("musicFile").files[0],"video","musicStatus");if(!url)return;
-await db.collection("music").add({url,title:$("musicTitle").value.trim()||"Song",name:myName,uid:me.uid,likes:0,dislikes:0,audience:$("musicAudience").value,createdAt:Date.now()});
-$("musicTitle").value="";$("musicFile").value="";closeCreate();showTab("music");
-}catch(e){$("musicStatus").textContent=e.message}}
-function loadMusic(){db.collection("music").orderBy("createdAt","desc").onSnapshot(s=>{
-let docs=s.docs.filter(d=>canSee(d.data()));
-$("songSelect").innerHTML='<option value="">No song</option>'+docs.map(d=>{let m=d.data();
-return `<option value="${esc(m.url)}|${esc(m.title)}">🎵 ${esc(m.title)} - ${esc(m.name)}</option>`}).join("");
-$("musicList").innerHTML=docs.map(d=>{let m=d.data();return `<div class="card">
-<b>🎵 ${esc(m.title)}</b> <small>${audText(m.audience)}</small><br>
-<span class="name" onclick="viewUser('${m.uid}')">${esc(m.name)}</span>
-<audio controls src="${esc(m.url)}"></audio>
-<div class="actions"><button onclick="reactMedia('music','${d.id}','${m.uid}','likes')">❤️ ${m.likes||0}</button>
-<button onclick="toggleMediaComments('music','${d.id}')">💬</button>
-<button onclick="shareMedia('${esc(m.title).replace(/'/g,"")}')">↗️</button>
-<button onclick="reactMedia('music','${d.id}','${m.uid}','dislikes')">👎 ${m.dislikes||0}</button></div>
-${commentBox("music",d.id,m.uid)}</div>`}).join("")||"<p>No music yet 🎵 Tap ➕</p>"})}
-function loadUsers(){db.collection("users").onSnapshot(s=>{allUsers=s.docs.map(d=>({id:d.id,...d.data()}));
-let mine=allUsers.find(u=>u.id===me.uid);if(mine)myData={...myData,...mine};
-renderUsers();fillProfile();
-if(chatUid){let u=allUsers.find(x=>x.id===chatUid);if(u)$("chatStatus").innerHTML=presenceText(u)}})}
-function renderUsers(){if(!me)return;let q=($("search").value||"").toLowerCase();
-$("users").innerHTML=userRows(allUsers.filter(u=>u.id!==me.uid&&u.name.toLowerCase().includes(q)))}
-async function followUser(id){let fol=myData.following||[],adding=!fol.includes(id);
-fol=adding?[...fol,id]:fol.filter(x=>x!==id);myData.following=fol;
-await db.collection("users").doc(me.uid).update({following:fol});
-if(adding)notify(id,myName+" started following you 🔥");renderUsers();fillProfile()}
-function loadNotifs(){db.collection("notifications").where("to","==",me.uid).orderBy("createdAt","desc").limit(50).onSnapshot(s=>{
-$("notifCount").textContent=s.size?"("+s.size+") ":"";
-$("notifList").innerHTML=s.docs.map(d=>{let n=d.data();return `<div class="notif">${mention(n.text)}
-<div class="time">${new Date(n.createdAt).toLocaleString()}</div></div>`}).join("")||"No notifications yet"},
-e=>{$("notifList").textContent=e.message})}
-async function viewUser(uid){if(uid===me.uid){showTab("profile");return}
-let d=await db.collection("users").doc(uid).get();if(!d.exists)return;let p=d.data();
-notify(uid,myName+" viewed your profile 👀");
-["feed","reels","music","people","notifs","profile"].forEach(x=>$(x).classList.add("hide"));
-$("viewProfile").classList.remove("hide");window.scrollTo(0,0);let fol=myData.following||[];
-$("viewProfile").innerHTML=`<img class="cover" src="${esc(p.cover)||"https://via.placeholder.com/800x300/0095f6/ffffff?text=RONA"}">
-<img class="bigava" src="${esc(p.photo)||"https://via.placeholder.com/200/0095f6/ffffff?text=R"}">
-<h2>${esc(p.name)}</h2><p>${presenceText(p)}</p><div class="counts">${countsHtml(uid)}</div><p>${infoHtml(p)}</p>
-<div class="row"><button onclick="followUser('${uid}');setTimeout(()=>viewUser('${uid}'),600)">${fol.includes(uid)?"Following":((p.following||[]).includes(me.uid)?"Follow back":"Follow")}</button>
-<button class="ghost" onclick="showTab('people');openChat('${uid}','${esc(p.name).replace(/'/g,"")}')">💬 Message</button></div>
-<div id="viewFollowList" class="box"></div><button class="ghost" onclick="showTab('feed')">Back</button>`}
-function openChat(uid,name){chatUid=uid;chatId=[me.uid,uid].sort().join("_");
-$("chatBox").classList.remove("hide");$("chatTitle").textContent=name;
-let u=allUsers.find(x=>x.id===uid);$("chatStatus").innerHTML=u?presenceText(u):"";
-if(unsubMsg)unsubMsg();if(unsubTyping)unsubTyping();
-unsubTyping=db.collection("chats").doc(chatId).onSnapshot(d=>{let t=d.exists?d.data().typing:null;
-$("typing").textContent=t&&t.uid===uid&&Date.now()-t.at<4000?name+" is typing...":""});
-unsubMsg=db.collection("chats").doc(chatId).collection("messages").orderBy("createdAt").onSnapshot(async s=>{
-s.docs.forEach(d=>{let m=d.data();if(m.uid!==me.uid&&!m.seen)d.ref.update({seen:true,seenAt:Date.now()})});
-let html="";
-for(let d of s.docs){let m=d.data(),text=await decryptText(m);
-html+=`<div class="msg ${m.uid===me.uid?"me":""}">
-${text?mention(text)+(m.edited?' <small>(edited)</small>':""):""}
-${m.img?`<img class="postimg" src="${esc(m.img)}">`:""}
-${m.voice?`<audio controls src="${esc(m.voice)}"></audio>`:""}
-${m.uid===me.uid?`<div class="seen">${m.seen?"✓✓ Seen":"✓ Sent"}</div>
-<button class="ghost" onclick="editMsg('${d.id}')">✏️ Edit</button>
-<button class="ghost" onclick="unsendMsg('${d.id}')">🗑 Unsend</button>`:""}</div>`}
-$("msgs").innerHTML=html})}
-async function editMsg(id){
- let ref=db.collection("chats").doc(chatId).collection("messages").doc(id);
- let d=await ref.get(),old=await decryptText(d.data());
- let t=prompt("Edit message",old);if(!t)return;
- let e=await encryptText(chatUid,t);
- await ref.update(e?{...e,text:"",edited:true}:{text:t,edited:true});
-}
-async function unsendMsg(id){if(confirm("Unsend this message for everyone?"))
-await db.collection("chats").doc(chatId).collection("messages").doc(id).delete()}
-async function setTyping(){if(!chatId)return;
-await db.collection("chats").doc(chatId).set({typing:{uid:me.uid,at:Date.now()}},{merge:true})}
-async function sendMsg(){let t=$("msgText").value.trim();if(!t||!chatId)return;
-let e=await encryptText(chatUid,t);
-await db.collection("chats").doc(chatId).collection("messages").add(
-e?{...e,text:"",uid:me.uid,name:myName,seen:false,createdAt:Date.now()}
-:{text:t,uid:me.uid,name:myName,seen:false,createdAt:Date.now()});
-await db.collection("chats").doc(chatId).set({typing:{uid:"",at:0}},{merge:true});
-notify(chatUid,myName+" sent you a message 💬");$("msgText").value=""}
-async function sendChatPhoto(){try{filterCss="";rotation=0;
-let img=await upload($("chatFile").files[0],"image","voiceStatus");if(!img||!chatId)return;
-await db.collection("chats").doc(chatId).collection("messages").add({img,uid:me.uid,name:myName,seen:false,createdAt:Date.now()});
-notify(chatUid,myName+" sent you a photo 📷");$("chatFile").value="";}catch(e){$("voiceStatus").textContent=e.message}}
-async function toggleVoice(){if(recorder&&recorder.state==="recording"){recorder.stop();return}
-try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);
-recorder.ondataavailable=e=>chunks.push(e.data);
-recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());$("voiceBtn").textContent="🎤 Record Voice";$("voiceStatus").textContent="Uploading voice...";
-try{let blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
-let voice=await upload(new File([blob],"voice.webm",{type:blob.type}),"video");
-await db.collection("chats").doc(chatId).collection("messages").add({voice,uid:me.uid,name:myName,seen:false,createdAt:Date.now()});
-notify(chatUid,myName+" sent you a voice 🎤");$("voiceStatus").textContent="Voice sent ✅";
-}catch(e){$("voiceStatus").textContent=e.message}};
-recorder.start();$("voiceBtn").textContent="⏹ Stop and Send";$("voiceStatus").textContent="Recording... tap Stop";
-}catch(e){$("voiceStatus").textContent="Allow microphone permission"}}
-</script></body></html>
+const oldRegister=register;
+register=async function(){
+ let dob=document.getElementById("signupDob").value;
+ if(!dob)return alert("Put your date of birth");
+ if(ageFrom(dob)<18)return alert("Rona is 18+ only");
+ await oldRegister();
+ if(auth.currentUser){
+  await db.collection("users").doc(auth.currentUser.uid).update({dob,age:ageFrom(dob),ageVerified:true});
+ }
+};
+
+/* Check old users */
+let ageChecked=false;
+auth.onAuthStateChanged(async u=>{
+ if(!u||ageChecked)return;ageChecked=true;
+ setTimeout(async()=>{
+  let d=await db.collection("users").doc(u.uid).get();
+  if(!d.exists)return;
+  let dob=d.data().dob;
+  if(!dob){
+   dob=prompt("Rona is 18+ only. Enter date of birth YYYY-MM-DD example 2000-05-20");
+   if(!dob){alert("Date of birth required");auth.signOut();return}
+   await db.collection("users").doc(u.uid).update({dob,age:ageFrom(dob),ageVerified:ageFrom(dob)>=18});
+  }
+  if(ageFrom(dob)<18){alert("Rona is 18+ only");auth.signOut()}
+ },1500);
+});
+</script>
