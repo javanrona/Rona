@@ -24,20 +24,16 @@ button{border:0;border-radius:11px;padding:12px 16px;background:#ff2e88;color:#f
 <input id="pass" type="password" placeholder="Password">
 <div class="row"><button onclick="register()">Create account</button><button class="ghost" onclick="login()">Login</button></div>
 <p id="err"></p></div>
-
 <div id="app" class="hide">
 <div class="tabs"><button onclick="showTab('feed')">Feed</button><button class="ghost" onclick="showTab('people')">People / Chat</button></div>
-
 <div id="feed">
 <div class="card"><h3 id="hello"></h3><textarea id="postText" rows="3" placeholder="What is happening?"></textarea>
 <button onclick="makePost()">Post to Rona</button></div>
 <div id="posts"></div></div>
-
 <div id="people" class="hide"><div class="card"><h3>People on Rona</h3><div id="users"></div></div>
 <div id="chatBox" class="card hide"><h3 id="chatTitle"></h3><div id="msgs"></div>
 <div class="row"><input id="msgText" placeholder="Message..."><button onclick="sendMsg()">Send</button></div></div></div>
 </div></div>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -48,7 +44,6 @@ const auth=firebase.auth(),db=firebase.firestore();
 let me=null,myName="",chatId=null,unsubMsg=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-
 async function register(){try{
 let r=await auth.createUserWithEmailAndPassword($("email").value.trim(),$("pass").value);
 myName=$("name").value.trim()||"Rona User";
@@ -57,7 +52,6 @@ await db.collection("users").doc(r.user.uid).set({name:myName,email:r.user.email
 async function login(){try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value)}catch(e){$("err").textContent=e.message}}
 function logout(){auth.signOut()}
 function showTab(t){$("feed").classList.toggle("hide",t!=="feed");$("people").classList.toggle("hide",t!=="people")}
-
 auth.onAuthStateChanged(async u=>{
 me=u;$("auth").classList.toggle("hide",!!u);$("app").classList.toggle("hide",!u);$("logout").classList.toggle("hide",!u);
 if(!u)return;
@@ -66,7 +60,6 @@ myName=d.exists?d.data().name:($("name").value.trim()||"Rona User");
 if(!d.exists)await db.collection("users").doc(u.uid).set({name:myName,email:u.email,createdAt:Date.now()});
 $("hello").textContent="Hello, "+myName+" 👋";loadPosts();loadUsers();
 });
-
 async function makePost(){let t=$("postText").value.trim();if(!t)return;
 await db.collection("posts").add({text:t,name:myName,uid:me.uid,likes:0,createdAt:Date.now()});$("postText").value=""}
 function loadPosts(){db.collection("posts").orderBy("createdAt","desc").onSnapshot(s=>{
@@ -76,7 +69,6 @@ $("posts").innerHTML=s.docs.map(d=>{let p=d.data();return `<div class="card"><di
 ${p.uid===me.uid?`<button class="ghost" onclick="delPost('${d.id}')">Delete</button>`:""}</div>`}).join("")||"<p>No posts yet. Be first 🔥</p>"})}
 function likePost(id){db.collection("posts").doc(id).update({likes:firebase.firestore.FieldValue.increment(1)})}
 function delPost(id){if(confirm("Delete post?"))db.collection("posts").doc(id).delete()}
-
 function loadUsers(){db.collection("users").onSnapshot(s=>{
 $("users").innerHTML=s.docs.filter(d=>d.id!==me.uid).map(d=>`<div class="user" onclick="openChat('${d.id}','${esc(d.data().name).replace(/'/g,"")}')">💬 ${esc(d.data().name)}</div>`).join("")||"<p>No other users yet. Invite friends 🔥</p>"})}
 function openChat(uid,name){chatId=[me.uid,uid].sort().join("_");$("chatBox").classList.remove("hide");$("chatTitle").textContent="Chat with "+name;
