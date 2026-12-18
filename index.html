@@ -182,16 +182,24 @@ const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const mention=s=>esc(s).replace(/@(\w+)/g,'<span class="mention">@$1</span>');
 function ageFrom(dob){let b=new Date(dob),n=new Date(),a=n.getFullYear()-b.getFullYear();
 if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
+}
 function openCreate(){if(!me)return alert("Login first");$("createModal").classList.remove("hide")}
+}
 function closeCreate(){$("createModal").classList.add("hide")}
+}
 function createType(t){["post","story","reel","music"].forEach(x=>$("create-"+x).classList.toggle("hide",x!==t))}
+}
 function setFilter(f){baseFilter=f;applyEdit()}
+}
 function applyEdit(){filterCss=(baseFilter+" brightness("+($("bright").value/100)+") contrast("+($("contrast").value/100)+") saturate("+($("saturate").value/100)+")").trim();
 $("preview").style.filter=filterCss;$("preview").style.transform="rotate("+rotation+"deg)";$("previewVideo").style.filter=filterCss}
+}
 function rotateImg(){rotation=(rotation+90)%360;applyEdit()}
+}
 function previewFile(input){let f=input.files[0];if(!f)return;let url=URL.createObjectURL(f);
 if(f.type.startsWith("video")){$("preview").classList.add("hide");$("previewVideo").classList.remove("hide");$("previewVideo").src=url}
 else{$("previewVideo").classList.add("hide");$("preview").classList.remove("hide");$("preview").src=url}applyEdit()}
+}
 function openImage(src,deleteId){if(!src)return;$("viewerImg").src=src;viewerDeleteId=deleteId||null;$("viewer").classList.remove("hide")}
 async function closeViewer(){$("viewer").classList.add("hide");$("viewerImg").src="";
 if(viewerDeleteId){await deleteMsg(viewerDeleteId);viewerDeleteId=null}}
@@ -209,11 +217,13 @@ async function showPeople(type,id,sub,title){
  <img class="avatar" src="${esc(p.photo)||"https://via.placeholder.com/100/0095f6/ffffff?text=R"}">
  <div class="chatMain"><b>${esc(p.name||"Rona User")}</b></div></div>`}).join("")||"<p>Nobody yet</p>";
 }
+}
 function statsHtml(type,id,x){
  return `<p class="stats">
  <span onclick="showPeople('${type}','${id}','likers','❤️ Liked by')">❤️ ${x.likes||0} likes</span>
  <span onclick="showPeople('${type}','${id}','viewers','👁 Viewed by')">👁 <span id="vc-${type}-${id}">...</span> views</span>
  <span>👎 ${x.dislikes||0}</span></p>`;
+}
 }
 function loadViewCount(type,id){
  db.collection(type).doc(id).collection("viewers").onSnapshot(s=>{
@@ -237,6 +247,7 @@ async function sharedKey(uid){
  let pub=await crypto.subtle.importKey("jwk",u.pubKey,{name:"ECDH",namedCurve:"P-256"},true,[]);
  let k=await crypto.subtle.deriveKey({name:"ECDH",public:pub},myPrivateKey,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
  keyCache[uid]=k;return k;
+}
 }
 function needKey(){alert("🔒 Friend must open updated Rona once first. Message not sent unencrypted.")}
 async function encryptText(uid,text){
@@ -286,9 +297,12 @@ async function upload(file,type="image",statusId){
  let j=await r.json();if(!j.secure_url)throw new Error(j.error?.message||"Upload failed");
  if(statusId)$(statusId).textContent="Uploaded ✅";return j.secure_url;
 }
+}
 function canSee(x){if(!x.audience||x.audience==="public")return true;if(x.uid===me.uid)return true;
 if(x.audience==="onlyme")return false;if(x.audience==="followers")return (myData.following||[]).includes(x.uid);return true}
+}
 function audText(a){return a==="followers"?"👥 Followers":a==="onlyme"?"🔒 Only me":"🌍 Public"}
+}
 function presenceText(u){if(!u||!u.lastSeen)return '<span class="offline">⚪ Offline</span>';
 let diff=Date.now()-u.lastSeen;if(u.online&&diff<60000)return '<span class="online">🟢 Online now</span>';
 let m=Math.floor(diff/60000),h=Math.floor(m/60),d=Math.floor(h/24);
@@ -312,6 +326,7 @@ async function register(){
  }catch(e){$("err").textContent=e.message}}
 async function login(){try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value)}catch(e){$("err").textContent=e.message}}
 async function logout(){await setPresence(false);auth.signOut()}
+}
 function showTab(t){["feed","reels","music","people","notifs","profile"].forEach(x=>$(x).classList.toggle("hide",x!==t));$("viewProfile").classList.add("hide");window.scrollTo(0,0)}
 auth.onAuthStateChanged(async u=>{me=u;$("auth").classList.toggle("hide",!!u);$("app").classList.toggle("hide",!u);$("logout").classList.toggle("hide",!u);
 if(presenceTimer)clearInterval(presenceTimer);if(!u)return;
@@ -326,25 +341,30 @@ if(!myData.dob){
 if(ageFrom(myData.dob)<18){alert("Rona is 18+ only");auth.signOut();return}
 setPresence(true);presenceTimer=setInterval(()=>setPresence(true),20000);
 await ensureKeys();fillProfile();loadPosts();loadUsers();loadReels();loadMusic();loadStories();loadNotifs();});
+}
 function infoHtml(p){return [p.bio?esc(p.bio):"",p.dob?"🎂 Born: "+esc(p.dob):"",p.age?"Age: "+esc(p.age):"",
 p.work?"💼 Work: "+esc(p.work):"",p.marital?"❤️ "+esc(p.marital):"",p.nationality?"🌍 "+esc(p.nationality):"",
 p.tribe?"Tribe: "+esc(p.tribe):"",p.education?"🎓 "+esc(p.education):""].filter(Boolean).join("<br>")}
+}
 function countsHtml(uid){let followers=allUsers.filter(u=>(u.following||[]).includes(uid));
 let person=allUsers.find(u=>u.id===uid),following=person?(person.following||[]):[];
 return `<div onclick="showFollowList('followers','${uid}')"><b>${followers.length}</b><br>Followers</div>
 <div onclick="showFollowList('following','${uid}')"><b>${following.length}</b><br>Following</div>`};
+}
 function showFollowList(type,uid){
 let list=type==="followers"?allUsers.filter(u=>(u.following||[]).includes(uid))
 :allUsers.filter(u=>{let p=allUsers.find(x=>x.id===uid);return p&&(p.following||[]).includes(u.id)});
 let html=`<h3>${type==="followers"?"Followers":"Following"} (${list.length})</h3>`+userRows(list);
 if(uid===me.uid){showTab("profile");$("followList").classList.remove("hide");$("followList").innerHTML=html}
 else $("viewFollowList").innerHTML=html}}
+}
 function userRows(list){let fol=myData.following||[];
 return list.map(u=>`<div class="chatRow">
 <img class="avatar" onclick="viewUser('${u.id}')" src="${esc(u.photo)||"https://via.placeholder.com/100/0095f6/ffffff?text=R"}">
 <div class="chatMain"><b class="name" onclick="viewUser('${u.id}')">${esc(u.name)}</b><br>${presenceText(u)}</div>
 ${u.id!==me.uid?`<button class="ghost" onclick="followUser('${u.id}')">${fol.includes(u.id)?"Following":((u.following||[]).includes(me.uid)?"Follow back":"Follow")}</button>`:""}
 </div>`).join("")||"<p>Nobody yet</p>"}
+}
 function fillProfile(){["bio","dob","age","work","marital","nationality","tribe","education"].forEach(k=>{if($(k))$(k).value=myData[k]||""});
 $("profName").textContent=myName;$("profCounts").innerHTML=countsHtml(me.uid);
 $("avaView").src=myData.photo||"https://via.placeholder.com/200/0095f6/ffffff?text=R";
@@ -361,9 +381,11 @@ let img=await upload($("postFile").files[0],"image","postStatus");if(!t&&!img)re
 await db.collection("posts").add({text:t,img,name:myName,photo:myData.photo||"",uid:me.uid,likes:0,dislikes:0,audience:$("postAudience").value,allowSave:$("postAllowSave").checked,createdAt:Date.now()});
 await notifyMentions(t);$("postText").value="";$("postFile").value="";closeCreate();showTab("feed");
 }catch(e){$("postStatus").textContent=e.message}}
+}
 function commentBox(type,id,ownerUid){return `<div id="c-${type}-${id}" class="hide"><div id="cl-${type}-${id}"></div>
 <div class="row"><input id="ci-${type}-${id}" placeholder="Add a comment... @name">
 <button onclick="addMediaComment('${type}','${id}','${ownerUid}')">Send</button></div></div>`}
+}
 function toggleMediaComments(type,id){$("c-"+type+"-"+id).classList.toggle("hide");
 db.collection(type).doc(id).collection("comments").orderBy("createdAt").onSnapshot(s=>{
 $("cl-"+type+"-"+id).innerHTML=s.docs.map(d=>{let c=d.data();return `<p>
@@ -400,6 +422,7 @@ async function reactMedia(type,id,ownerUid,field){
 async function saveMedia(type,id){await db.collection("users").doc(me.uid).collection("saved").doc(type+"_"+id).set({type,id,createdAt:Date.now()});alert("Saved 🔖")}
 async function shareMedia(text){let url="https://javanrona.github.io/Rona/";
 if(navigator.share)await navigator.share({title:"Rona",text,url});else{await navigator.clipboard.writeText(url);alert("Link copied 🔗")}}
+}
 function loadPosts(){db.collection("posts").orderBy("createdAt","desc").onSnapshot(s=>{
 let docs=s.docs.filter(d=>canSee(d.data()));
 $("myGrid").innerHTML=docs.filter(d=>d.data().uid===me.uid&&d.data().img).map(d=>`<img src="${esc(d.data().img)}" onclick="openImage('${esc(d.data().img)}')">`).join("");
@@ -418,10 +441,12 @@ ${statsHtml("posts",d.id,p)}
 <p class="post"><b class="name" onclick="viewUser('${p.uid}')">${esc(p.name)}</b> ${mention(p.text)}</p>
 ${p.uid===me.uid?`<button class="ghost" onclick="delPost('${d.id}')">Delete</button>`:""}
 ${commentBox("posts",d.id,p.uid)}</div>`}).join("")})}
+}
 function delPost(id){if(confirm("Delete?"))db.collection("posts").doc(id).delete()}
 async function addStory(){try{let img=await upload($("storyFile").files[0],"image","storyStatus");if(!img)return;
 await db.collection("stories").add({img,name:myName,uid:me.uid,audience:$("storyAudience").value,createdAt:Date.now()});
 $("storyFile").value="";closeCreate();showTab("feed")}catch(e){$("storyStatus").textContent=e.message}}
+}
 function loadStories(){db.collection("stories").orderBy("createdAt","desc").limit(30).onSnapshot(s=>{
 $("stories").innerHTML=s.docs.filter(d=>canSee(d.data())).map(d=>{let x=d.data();
 return `<div class="story"><img src="${esc(x.img)}" onclick="recordView('stories','${d.id}');openImage('${esc(x.img)}')">
@@ -435,6 +460,7 @@ audience:$("reelAudience").value,allowSave:$("reelAllowSave").checked,filter:fil
 songUrl:song[0]||"",songTitle:song[1]||"",createdAt:Date.now()});
 notifyMentions($("reelCap").value);$("reelCap").value="";$("reelFile").value="";closeCreate();showTab("reels");
 }catch(e){$("reelStatus").textContent=e.message}}
+}
 function loadReels(){db.collection("reels").orderBy("createdAt","desc").onSnapshot(s=>{
 $("reelList").innerHTML=s.docs.filter(d=>canSee(d.data())).map(d=>{let r=d.data();recordView("reels",d.id);setTimeout(()=>loadViewCount("reels",d.id),100);
 return `<div class="card">
@@ -452,6 +478,7 @@ async function addMusic(){try{let url=await upload($("musicFile").files[0],"vide
 await db.collection("music").add({url,title:$("musicTitle").value.trim()||"Song",name:myName,uid:me.uid,likes:0,dislikes:0,audience:$("musicAudience").value,createdAt:Date.now()});
 $("musicTitle").value="";$("musicFile").value="";closeCreate();showTab("music");
 }catch(e){$("musicStatus").textContent=e.message}}
+}
 function loadMusic(){db.collection("music").orderBy("createdAt","desc").onSnapshot(s=>{
 let docs=s.docs.filter(d=>canSee(d.data()));
 $("songSelect").innerHTML='<option value="">No song</option>'+docs.map(d=>{let m=d.data();
@@ -467,6 +494,7 @@ return `<div class="card">
 <button onclick="reactMedia('music','${d.id}','${m.uid}','dislikes')">👎</button></div>
 ${statsHtml("music",d.id,m)}${commentBox("music",d.id,m.uid)}</div>`}).join("")||"<p>No music yet 🎵 Tap ➕</p>"})}
 
+}
 function watchChat(u){
  if(chatListeners.has(u.id))return;chatListeners.add(u.id);
  let cid=[me.uid,u.id].sort().join("_");
@@ -479,11 +507,13 @@ function watchChat(u){
   renderUsers();
  });
 }
+}
 function loadUsers(){db.collection("users").onSnapshot(s=>{allUsers=s.docs.map(d=>({id:d.id,...d.data()}));
 let mine=allUsers.find(u=>u.id===me.uid);if(mine)myData={...myData,...mine};
 allUsers.filter(u=>u.id!==me.uid).forEach(watchChat);
 renderUsers();fillProfile();
 if(chatUid){let u=allUsers.find(x=>x.id===chatUid);if(u)$("chatStatus").innerHTML=presenceText(u)}})}
+}
 function renderUsers(){if(!me||!$("users"))return;let q=($("search").value||"").toLowerCase();
 let list=allUsers.filter(u=>u.id!==me.uid&&u.name.toLowerCase().includes(q))
 .sort((a,b)=>((previewMap[b.id]?.at||0)-(previewMap[a.id]?.at||0)));
