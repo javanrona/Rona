@@ -332,13 +332,13 @@ p.tribe?"Tribe: "+esc(p.tribe):"",p.education?"🎓 "+esc(p.education):""].filte
 function countsHtml(uid){let followers=allUsers.filter(u=>(u.following||[]).includes(uid));
 let person=allUsers.find(u=>u.id===uid),following=person?(person.following||[]):[];
 return `<div onclick="showFollowList('followers','${uid}')"><b>${followers.length}</b><br>Followers</div>
-<div onclick="showFollowList('following','${uid}')"><b>${following.length}</b><br>Following</div>`}
+<div onclick="showFollowList('following','${uid}')"><b>${following.length}</b><br>Following</div>`};
 function showFollowList(type,uid){
 let list=type==="followers"?allUsers.filter(u=>(u.following||[]).includes(uid))
 :allUsers.filter(u=>{let p=allUsers.find(x=>x.id===uid);return p&&(p.following||[]).includes(u.id)});
 let html=`<h3>${type==="followers"?"Followers":"Following"} (${list.length})</h3>`+userRows(list);
 if(uid===me.uid){showTab("profile");$("followList").classList.remove("hide");$("followList").innerHTML=html}
-else $("viewFollowList").innerHTML=html}
+else $("viewFollowList").innerHTML=html}}
 function userRows(list){let fol=myData.following||[];
 return list.map(u=>`<div class="chatRow">
 <img class="avatar" onclick="viewUser('${u.id}')" src="${esc(u.photo)||"https://via.placeholder.com/100/0095f6/ffffff?text=R"}">
